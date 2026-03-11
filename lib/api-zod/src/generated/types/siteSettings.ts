@@ -20,5 +20,11 @@ export interface SiteSettings {
   address?: string | null;
   socialFacebook?: string | null;
   socialInstagram?: string | null;
+  smtpHost?: string | null;
+  smtpPort?: number | null;
+  smtpUser?: string | null;
+  smtpPass?: string | null;
+  smtpFrom?: string | null;
+  notifyEmail?: string | null;
   updatedAt: string;
 }

@@ -17,6 +17,9 @@ export interface Appointment {
   time: string;
   notes?: string | null;
   status: string;
+  adminResponse?: string | null;
+  proposedDate?: string | null;
+  proposedTime?: string | null;
   visitNotes?: string | null;
   visitPhotos?: string[] | null;
   amountPaid?: number | null;

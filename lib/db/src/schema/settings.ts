@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -16,6 +16,12 @@ export const settingsTable = pgTable("site_settings", {
   address: text("address"),
   socialFacebook: text("social_facebook"),
   socialInstagram: text("social_instagram"),
+  smtpHost: text("smtp_host"),
+  smtpPort: integer("smtp_port"),
+  smtpUser: text("smtp_user"),
+  smtpPass: text("smtp_pass"),
+  smtpFrom: text("smtp_from"),
+  notifyEmail: text("notify_email"),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

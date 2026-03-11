@@ -60,6 +60,9 @@ export const ListAppointmentsResponseItem = zod.object({
   time: zod.string(),
   notes: zod.string().nullish(),
   status: zod.string(),
+  adminResponse: zod.string().nullish(),
+  proposedDate: zod.string().nullish(),
+  proposedTime: zod.string().nullish(),
   visitNotes: zod.string().nullish(),
   visitPhotos: zod.array(zod.string()).nullish(),
   amountPaid: zod.number().nullish(),
@@ -99,6 +102,9 @@ export const GetAppointmentResponse = zod.object({
   time: zod.string(),
   notes: zod.string().nullish(),
   status: zod.string(),
+  adminResponse: zod.string().nullish(),
+  proposedDate: zod.string().nullish(),
+  proposedTime: zod.string().nullish(),
   visitNotes: zod.string().nullish(),
   visitPhotos: zod.array(zod.string()).nullish(),
   amountPaid: zod.number().nullish(),
@@ -131,6 +137,9 @@ export const UpdateAppointmentResponse = zod.object({
   time: zod.string(),
   notes: zod.string().nullish(),
   status: zod.string(),
+  adminResponse: zod.string().nullish(),
+  proposedDate: zod.string().nullish(),
+  proposedTime: zod.string().nullish(),
   visitNotes: zod.string().nullish(),
   visitPhotos: zod.array(zod.string()).nullish(),
   amountPaid: zod.number().nullish(),
@@ -147,6 +156,40 @@ export const DeleteAppointmentParams = zod.object({
 export const DeleteAppointmentResponse = zod.object({
   success: zod.boolean(),
   message: zod.string().optional(),
+});
+
+/**
+ * @summary Confirm, reject or propose new time (admin)
+ */
+export const RespondAppointmentParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RespondAppointmentBody = zod.object({
+  action: zod.string().describe("confirm | reject | propose"),
+  adminResponse: zod.string().nullish(),
+  proposedDate: zod.string().nullish(),
+  proposedTime: zod.string().nullish(),
+});
+
+export const RespondAppointmentResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+  address: zod.string(),
+  service: zod.string(),
+  date: zod.string(),
+  time: zod.string(),
+  notes: zod.string().nullish(),
+  status: zod.string(),
+  adminResponse: zod.string().nullish(),
+  proposedDate: zod.string().nullish(),
+  proposedTime: zod.string().nullish(),
+  visitNotes: zod.string().nullish(),
+  visitPhotos: zod.array(zod.string()).nullish(),
+  amountPaid: zod.number().nullish(),
+  createdAt: zod.string(),
 });
 
 /**
@@ -370,6 +413,12 @@ export const GetSettingsResponse = zod.object({
   address: zod.string().nullish(),
   socialFacebook: zod.string().nullish(),
   socialInstagram: zod.string().nullish(),
+  smtpHost: zod.string().nullish(),
+  smtpPort: zod.number().nullish(),
+  smtpUser: zod.string().nullish(),
+  smtpPass: zod.string().nullish(),
+  smtpFrom: zod.string().nullish(),
+  notifyEmail: zod.string().nullish(),
   updatedAt: zod.string(),
 });
 
@@ -389,6 +438,12 @@ export const UpdateSettingsBody = zod.object({
   address: zod.string().nullish(),
   socialFacebook: zod.string().nullish(),
   socialInstagram: zod.string().nullish(),
+  smtpHost: zod.string().nullish(),
+  smtpPort: zod.number().nullish(),
+  smtpUser: zod.string().nullish(),
+  smtpPass: zod.string().nullish(),
+  smtpFrom: zod.string().nullish(),
+  notifyEmail: zod.string().nullish(),
 });
 
 export const UpdateSettingsResponse = zod.object({
@@ -405,6 +460,12 @@ export const UpdateSettingsResponse = zod.object({
   address: zod.string().nullish(),
   socialFacebook: zod.string().nullish(),
   socialInstagram: zod.string().nullish(),
+  smtpHost: zod.string().nullish(),
+  smtpPort: zod.number().nullish(),
+  smtpUser: zod.string().nullish(),
+  smtpPass: zod.string().nullish(),
+  smtpFrom: zod.string().nullish(),
+  notifyEmail: zod.string().nullish(),
   updatedAt: zod.string(),
 });
 
@@ -473,4 +534,160 @@ export const UpdateVisitResponse = zod.object({
   amountPaid: zod.number().nullish(),
   status: zod.string(),
   createdAt: zod.string(),
+});
+
+/**
+ * @summary Get weekly availability rules
+ */
+export const ListAvailabilityRulesResponseItem = zod.object({
+  id: zod.number(),
+  dayOfWeek: zod.number().describe("0=Domingo, 1=Lunes, ..., 6=Sábado"),
+  startTime: zod.string().describe("HH:MM format"),
+  endTime: zod.string().describe("HH:MM format"),
+  slotDurationMinutes: zod.number(),
+  active: zod.boolean(),
+});
+export const ListAvailabilityRulesResponse = zod.array(
+  ListAvailabilityRulesResponseItem,
+);
+
+/**
+ * @summary Create availability rule (admin)
+ */
+export const CreateAvailabilityRuleBody = zod.object({
+  dayOfWeek: zod.number(),
+  startTime: zod.string(),
+  endTime: zod.string(),
+  slotDurationMinutes: zod.number(),
+  active: zod.boolean().optional(),
+});
+
+/**
+ * @summary Update availability rule (admin)
+ */
+export const UpdateAvailabilityRuleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateAvailabilityRuleBody = zod.object({
+  dayOfWeek: zod.number(),
+  startTime: zod.string(),
+  endTime: zod.string(),
+  slotDurationMinutes: zod.number(),
+  active: zod.boolean().optional(),
+});
+
+export const UpdateAvailabilityRuleResponse = zod.object({
+  id: zod.number(),
+  dayOfWeek: zod.number().describe("0=Domingo, 1=Lunes, ..., 6=Sábado"),
+  startTime: zod.string().describe("HH:MM format"),
+  endTime: zod.string().describe("HH:MM format"),
+  slotDurationMinutes: zod.number(),
+  active: zod.boolean(),
+});
+
+/**
+ * @summary Delete availability rule (admin)
+ */
+export const DeleteAvailabilityRuleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteAvailabilityRuleResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Get date overrides (admin)
+ */
+export const ListAvailabilityOverridesResponseItem = zod.object({
+  id: zod.number(),
+  date: zod.string(),
+  available: zod.boolean(),
+  customStartTime: zod.string().nullish(),
+  customEndTime: zod.string().nullish(),
+  reason: zod.string().nullish(),
+});
+export const ListAvailabilityOverridesResponse = zod.array(
+  ListAvailabilityOverridesResponseItem,
+);
+
+/**
+ * @summary Create date override (admin)
+ */
+export const CreateAvailabilityOverrideBody = zod.object({
+  date: zod.string(),
+  available: zod.boolean(),
+  customStartTime: zod.string().nullish(),
+  customEndTime: zod.string().nullish(),
+  reason: zod.string().nullish(),
+});
+
+/**
+ * @summary Delete date override (admin)
+ */
+export const DeleteAvailabilityOverrideParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeleteAvailabilityOverrideResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Get available time slots for a date (public)
+ */
+export const GetAvailableSlotsQueryParams = zod.object({
+  date: zod.coerce.string().describe("Date in YYYY-MM-DD format"),
+});
+
+export const GetAvailableSlotsResponse = zod.object({
+  date: zod.string(),
+  slots: zod.array(zod.string()),
+  available: zod.boolean(),
+});
+
+/**
+ * @summary List admin notifications
+ */
+export const ListNotificationsResponseItem = zod.object({
+  id: zod.number(),
+  type: zod.string(),
+  title: zod.string(),
+  message: zod.string(),
+  relatedId: zod.number().nullish(),
+  read: zod.boolean(),
+  createdAt: zod.string(),
+});
+export const ListNotificationsResponse = zod.array(
+  ListNotificationsResponseItem,
+);
+
+/**
+ * @summary Get unread notification count
+ */
+export const GetNotificationsUnreadCountResponse = zod.object({
+  count: zod.number(),
+});
+
+/**
+ * @summary Mark notification as read (admin)
+ */
+export const MarkNotificationReadParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const MarkNotificationReadResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
+});
+
+/**
+ * @summary Mark all notifications as read (admin)
+ */
+export const MarkAllNotificationsReadResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string().optional(),
 });

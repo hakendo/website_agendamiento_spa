@@ -44,6 +44,9 @@ export interface Appointment {
   time: string;
   notes?: string | null;
   status: string;
+  adminResponse?: string | null;
+  proposedDate?: string | null;
+  proposedTime?: string | null;
   visitNotes?: string | null;
   visitPhotos?: string[] | null;
   amountPaid?: number | null;
@@ -67,6 +70,14 @@ export interface UpdateAppointmentRequest {
   visitPhotos?: string[] | null;
   amountPaid?: number | null;
   notes?: string | null;
+}
+
+export interface RespondAppointmentRequest {
+  /** confirm | reject | propose */
+  action: string;
+  adminResponse?: string | null;
+  proposedDate?: string | null;
+  proposedTime?: string | null;
 }
 
 export interface Client {
@@ -149,6 +160,12 @@ export interface SiteSettings {
   address?: string | null;
   socialFacebook?: string | null;
   socialInstagram?: string | null;
+  smtpHost?: string | null;
+  smtpPort?: number | null;
+  smtpUser?: string | null;
+  smtpPass?: string | null;
+  smtpFrom?: string | null;
+  notifyEmail?: string | null;
   updatedAt: string;
 }
 
@@ -165,6 +182,12 @@ export interface UpdateSettingsRequest {
   address?: string | null;
   socialFacebook?: string | null;
   socialInstagram?: string | null;
+  smtpHost?: string | null;
+  smtpPort?: number | null;
+  smtpUser?: string | null;
+  smtpPass?: string | null;
+  smtpFrom?: string | null;
+  notifyEmail?: string | null;
 }
 
 export interface Visit {
@@ -187,3 +210,67 @@ export interface UpdateVisitRequest {
   amountPaid?: number | null;
   status?: string;
 }
+
+export interface AvailabilityRule {
+  id: number;
+  /** 0=Domingo, 1=Lunes, ..., 6=Sábado */
+  dayOfWeek: number;
+  /** HH:MM format */
+  startTime: string;
+  /** HH:MM format */
+  endTime: string;
+  slotDurationMinutes: number;
+  active: boolean;
+}
+
+export interface CreateAvailabilityRuleRequest {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  slotDurationMinutes: number;
+  active?: boolean;
+}
+
+export interface AvailabilityOverride {
+  id: number;
+  date: string;
+  available: boolean;
+  customStartTime?: string | null;
+  customEndTime?: string | null;
+  reason?: string | null;
+}
+
+export interface CreateAvailabilityOverrideRequest {
+  date: string;
+  available: boolean;
+  customStartTime?: string | null;
+  customEndTime?: string | null;
+  reason?: string | null;
+}
+
+export interface AvailableSlotsResponse {
+  date: string;
+  slots: string[];
+  available: boolean;
+}
+
+export interface Notification {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  relatedId?: number | null;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface UnreadCountResponse {
+  count: number;
+}
+
+export type GetAvailableSlotsParams = {
+  /**
+   * Date in YYYY-MM-DD format
+   */
+  date: string;
+};

@@ -19,21 +19,30 @@ import type {
 import type {
   AdminUser,
   Appointment,
+  AvailabilityOverride,
+  AvailabilityRule,
+  AvailableSlotsResponse,
   Client,
   Comment,
   ContactMessage,
   ContactRequest,
   CreateAppointmentRequest,
+  CreateAvailabilityOverrideRequest,
+  CreateAvailabilityRuleRequest,
   CreateClientRequest,
   CreateCommentRequest,
   CreatePostRequest,
   ErrorResponse,
+  GetAvailableSlotsParams,
   HealthStatus,
   LoginRequest,
   LoginResponse,
+  Notification,
   Post,
+  RespondAppointmentRequest,
   SiteSettings,
   SuccessResponse,
+  UnreadCountResponse,
   UpdateAppointmentRequest,
   UpdateSettingsRequest,
   UpdateVisitRequest,
@@ -459,7 +468,7 @@ export const createAppointment = async (
 };
 
 export const getCreateAppointmentMutationOptions = <
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -500,13 +509,13 @@ export type CreateAppointmentMutationResult = NonNullable<
   Awaited<ReturnType<typeof createAppointment>>
 >;
 export type CreateAppointmentMutationBody = BodyType<CreateAppointmentRequest>;
-export type CreateAppointmentMutationError = ErrorType<unknown>;
+export type CreateAppointmentMutationError = ErrorType<ErrorResponse>;
 
 /**
  * @summary Create a new appointment
  */
 export const useCreateAppointment = <
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -781,6 +790,94 @@ export const useDeleteAppointment = <
   TContext
 > => {
   return useMutation(getDeleteAppointmentMutationOptions(options));
+};
+
+/**
+ * @summary Confirm, reject or propose new time (admin)
+ */
+export const getRespondAppointmentUrl = (id: number) => {
+  return `/api/appointments/${id}/respond`;
+};
+
+export const respondAppointment = async (
+  id: number,
+  respondAppointmentRequest: RespondAppointmentRequest,
+  options?: RequestInit,
+): Promise<Appointment> => {
+  return customFetch<Appointment>(getRespondAppointmentUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(respondAppointmentRequest),
+  });
+};
+
+export const getRespondAppointmentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof respondAppointment>>,
+    TError,
+    { id: number; data: BodyType<RespondAppointmentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof respondAppointment>>,
+  TError,
+  { id: number; data: BodyType<RespondAppointmentRequest> },
+  TContext
+> => {
+  const mutationKey = ["respondAppointment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof respondAppointment>>,
+    { id: number; data: BodyType<RespondAppointmentRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return respondAppointment(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RespondAppointmentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof respondAppointment>>
+>;
+export type RespondAppointmentMutationBody =
+  BodyType<RespondAppointmentRequest>;
+export type RespondAppointmentMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Confirm, reject or propose new time (admin)
+ */
+export const useRespondAppointment = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof respondAppointment>>,
+    TError,
+    { id: number; data: BodyType<RespondAppointmentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof respondAppointment>>,
+  TError,
+  { id: number; data: BodyType<RespondAppointmentRequest> },
+  TContext
+> => {
+  return useMutation(getRespondAppointmentMutationOptions(options));
 };
 
 /**
@@ -2335,4 +2432,1002 @@ export const useUpdateVisit = <
   TContext
 > => {
   return useMutation(getUpdateVisitMutationOptions(options));
+};
+
+/**
+ * @summary Get weekly availability rules
+ */
+export const getListAvailabilityRulesUrl = () => {
+  return `/api/availability/rules`;
+};
+
+export const listAvailabilityRules = async (
+  options?: RequestInit,
+): Promise<AvailabilityRule[]> => {
+  return customFetch<AvailabilityRule[]>(getListAvailabilityRulesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListAvailabilityRulesQueryKey = () => {
+  return [`/api/availability/rules`] as const;
+};
+
+export const getListAvailabilityRulesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAvailabilityRules>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAvailabilityRules>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAvailabilityRulesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAvailabilityRules>>
+  > = ({ signal }) => listAvailabilityRules({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAvailabilityRules>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListAvailabilityRulesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAvailabilityRules>>
+>;
+export type ListAvailabilityRulesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get weekly availability rules
+ */
+
+export function useListAvailabilityRules<
+  TData = Awaited<ReturnType<typeof listAvailabilityRules>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAvailabilityRules>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListAvailabilityRulesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create availability rule (admin)
+ */
+export const getCreateAvailabilityRuleUrl = () => {
+  return `/api/availability/rules`;
+};
+
+export const createAvailabilityRule = async (
+  createAvailabilityRuleRequest: CreateAvailabilityRuleRequest,
+  options?: RequestInit,
+): Promise<AvailabilityRule> => {
+  return customFetch<AvailabilityRule>(getCreateAvailabilityRuleUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createAvailabilityRuleRequest),
+  });
+};
+
+export const getCreateAvailabilityRuleMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAvailabilityRule>>,
+    TError,
+    { data: BodyType<CreateAvailabilityRuleRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAvailabilityRule>>,
+  TError,
+  { data: BodyType<CreateAvailabilityRuleRequest> },
+  TContext
+> => {
+  const mutationKey = ["createAvailabilityRule"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAvailabilityRule>>,
+    { data: BodyType<CreateAvailabilityRuleRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAvailabilityRule(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAvailabilityRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAvailabilityRule>>
+>;
+export type CreateAvailabilityRuleMutationBody =
+  BodyType<CreateAvailabilityRuleRequest>;
+export type CreateAvailabilityRuleMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create availability rule (admin)
+ */
+export const useCreateAvailabilityRule = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAvailabilityRule>>,
+    TError,
+    { data: BodyType<CreateAvailabilityRuleRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAvailabilityRule>>,
+  TError,
+  { data: BodyType<CreateAvailabilityRuleRequest> },
+  TContext
+> => {
+  return useMutation(getCreateAvailabilityRuleMutationOptions(options));
+};
+
+/**
+ * @summary Update availability rule (admin)
+ */
+export const getUpdateAvailabilityRuleUrl = (id: number) => {
+  return `/api/availability/rules/${id}`;
+};
+
+export const updateAvailabilityRule = async (
+  id: number,
+  createAvailabilityRuleRequest: CreateAvailabilityRuleRequest,
+  options?: RequestInit,
+): Promise<AvailabilityRule> => {
+  return customFetch<AvailabilityRule>(getUpdateAvailabilityRuleUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createAvailabilityRuleRequest),
+  });
+};
+
+export const getUpdateAvailabilityRuleMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAvailabilityRule>>,
+    TError,
+    { id: number; data: BodyType<CreateAvailabilityRuleRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAvailabilityRule>>,
+  TError,
+  { id: number; data: BodyType<CreateAvailabilityRuleRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateAvailabilityRule"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAvailabilityRule>>,
+    { id: number; data: BodyType<CreateAvailabilityRuleRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAvailabilityRule(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAvailabilityRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAvailabilityRule>>
+>;
+export type UpdateAvailabilityRuleMutationBody =
+  BodyType<CreateAvailabilityRuleRequest>;
+export type UpdateAvailabilityRuleMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update availability rule (admin)
+ */
+export const useUpdateAvailabilityRule = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAvailabilityRule>>,
+    TError,
+    { id: number; data: BodyType<CreateAvailabilityRuleRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateAvailabilityRule>>,
+  TError,
+  { id: number; data: BodyType<CreateAvailabilityRuleRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateAvailabilityRuleMutationOptions(options));
+};
+
+/**
+ * @summary Delete availability rule (admin)
+ */
+export const getDeleteAvailabilityRuleUrl = (id: number) => {
+  return `/api/availability/rules/${id}`;
+};
+
+export const deleteAvailabilityRule = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteAvailabilityRuleUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteAvailabilityRuleMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAvailabilityRule>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAvailabilityRule>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteAvailabilityRule"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAvailabilityRule>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAvailabilityRule(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAvailabilityRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAvailabilityRule>>
+>;
+
+export type DeleteAvailabilityRuleMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete availability rule (admin)
+ */
+export const useDeleteAvailabilityRule = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAvailabilityRule>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAvailabilityRule>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteAvailabilityRuleMutationOptions(options));
+};
+
+/**
+ * @summary Get date overrides (admin)
+ */
+export const getListAvailabilityOverridesUrl = () => {
+  return `/api/availability/overrides`;
+};
+
+export const listAvailabilityOverrides = async (
+  options?: RequestInit,
+): Promise<AvailabilityOverride[]> => {
+  return customFetch<AvailabilityOverride[]>(
+    getListAvailabilityOverridesUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListAvailabilityOverridesQueryKey = () => {
+  return [`/api/availability/overrides`] as const;
+};
+
+export const getListAvailabilityOverridesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAvailabilityOverrides>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAvailabilityOverrides>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListAvailabilityOverridesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAvailabilityOverrides>>
+  > = ({ signal }) => listAvailabilityOverrides({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAvailabilityOverrides>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListAvailabilityOverridesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAvailabilityOverrides>>
+>;
+export type ListAvailabilityOverridesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get date overrides (admin)
+ */
+
+export function useListAvailabilityOverrides<
+  TData = Awaited<ReturnType<typeof listAvailabilityOverrides>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listAvailabilityOverrides>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListAvailabilityOverridesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create date override (admin)
+ */
+export const getCreateAvailabilityOverrideUrl = () => {
+  return `/api/availability/overrides`;
+};
+
+export const createAvailabilityOverride = async (
+  createAvailabilityOverrideRequest: CreateAvailabilityOverrideRequest,
+  options?: RequestInit,
+): Promise<AvailabilityOverride> => {
+  return customFetch<AvailabilityOverride>(getCreateAvailabilityOverrideUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createAvailabilityOverrideRequest),
+  });
+};
+
+export const getCreateAvailabilityOverrideMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAvailabilityOverride>>,
+    TError,
+    { data: BodyType<CreateAvailabilityOverrideRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAvailabilityOverride>>,
+  TError,
+  { data: BodyType<CreateAvailabilityOverrideRequest> },
+  TContext
+> => {
+  const mutationKey = ["createAvailabilityOverride"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAvailabilityOverride>>,
+    { data: BodyType<CreateAvailabilityOverrideRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAvailabilityOverride(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAvailabilityOverrideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAvailabilityOverride>>
+>;
+export type CreateAvailabilityOverrideMutationBody =
+  BodyType<CreateAvailabilityOverrideRequest>;
+export type CreateAvailabilityOverrideMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create date override (admin)
+ */
+export const useCreateAvailabilityOverride = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAvailabilityOverride>>,
+    TError,
+    { data: BodyType<CreateAvailabilityOverrideRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createAvailabilityOverride>>,
+  TError,
+  { data: BodyType<CreateAvailabilityOverrideRequest> },
+  TContext
+> => {
+  return useMutation(getCreateAvailabilityOverrideMutationOptions(options));
+};
+
+/**
+ * @summary Delete date override (admin)
+ */
+export const getDeleteAvailabilityOverrideUrl = (id: number) => {
+  return `/api/availability/overrides/${id}`;
+};
+
+export const deleteAvailabilityOverride = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getDeleteAvailabilityOverrideUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteAvailabilityOverrideMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAvailabilityOverride>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAvailabilityOverride>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteAvailabilityOverride"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAvailabilityOverride>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAvailabilityOverride(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAvailabilityOverrideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAvailabilityOverride>>
+>;
+
+export type DeleteAvailabilityOverrideMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete date override (admin)
+ */
+export const useDeleteAvailabilityOverride = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAvailabilityOverride>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAvailabilityOverride>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteAvailabilityOverrideMutationOptions(options));
+};
+
+/**
+ * @summary Get available time slots for a date (public)
+ */
+export const getGetAvailableSlotsUrl = (params: GetAvailableSlotsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/availability/slots?${stringifiedParams}`
+    : `/api/availability/slots`;
+};
+
+export const getAvailableSlots = async (
+  params: GetAvailableSlotsParams,
+  options?: RequestInit,
+): Promise<AvailableSlotsResponse> => {
+  return customFetch<AvailableSlotsResponse>(getGetAvailableSlotsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAvailableSlotsQueryKey = (
+  params?: GetAvailableSlotsParams,
+) => {
+  return [`/api/availability/slots`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetAvailableSlotsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAvailableSlots>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetAvailableSlotsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAvailableSlots>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetAvailableSlotsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAvailableSlots>>
+  > = ({ signal }) => getAvailableSlots(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAvailableSlots>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAvailableSlotsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAvailableSlots>>
+>;
+export type GetAvailableSlotsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get available time slots for a date (public)
+ */
+
+export function useGetAvailableSlots<
+  TData = Awaited<ReturnType<typeof getAvailableSlots>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetAvailableSlotsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAvailableSlots>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAvailableSlotsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List admin notifications
+ */
+export const getListNotificationsUrl = () => {
+  return `/api/notifications`;
+};
+
+export const listNotifications = async (
+  options?: RequestInit,
+): Promise<Notification[]> => {
+  return customFetch<Notification[]>(getListNotificationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListNotificationsQueryKey = () => {
+  return [`/api/notifications`] as const;
+};
+
+export const getListNotificationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listNotifications>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listNotifications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListNotificationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listNotifications>>
+  > = ({ signal }) => listNotifications({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listNotifications>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListNotificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listNotifications>>
+>;
+export type ListNotificationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List admin notifications
+ */
+
+export function useListNotifications<
+  TData = Awaited<ReturnType<typeof listNotifications>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listNotifications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListNotificationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get unread notification count
+ */
+export const getGetNotificationsUnreadCountUrl = () => {
+  return `/api/notifications/unread-count`;
+};
+
+export const getNotificationsUnreadCount = async (
+  options?: RequestInit,
+): Promise<UnreadCountResponse> => {
+  return customFetch<UnreadCountResponse>(getGetNotificationsUnreadCountUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetNotificationsUnreadCountQueryKey = () => {
+  return [`/api/notifications/unread-count`] as const;
+};
+
+export const getGetNotificationsUnreadCountQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNotificationsUnreadCount>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNotificationsUnreadCount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetNotificationsUnreadCountQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getNotificationsUnreadCount>>
+  > = ({ signal }) =>
+    getNotificationsUnreadCount({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNotificationsUnreadCount>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetNotificationsUnreadCountQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNotificationsUnreadCount>>
+>;
+export type GetNotificationsUnreadCountQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get unread notification count
+ */
+
+export function useGetNotificationsUnreadCount<
+  TData = Awaited<ReturnType<typeof getNotificationsUnreadCount>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getNotificationsUnreadCount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetNotificationsUnreadCountQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Mark notification as read (admin)
+ */
+export const getMarkNotificationReadUrl = (id: number) => {
+  return `/api/notifications/${id}/read`;
+};
+
+export const markNotificationRead = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getMarkNotificationReadUrl(id), {
+    ...options,
+    method: "PATCH",
+  });
+};
+
+export const getMarkNotificationReadMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markNotificationRead>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markNotificationRead>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["markNotificationRead"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markNotificationRead>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return markNotificationRead(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkNotificationReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markNotificationRead>>
+>;
+
+export type MarkNotificationReadMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark notification as read (admin)
+ */
+export const useMarkNotificationRead = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markNotificationRead>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markNotificationRead>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getMarkNotificationReadMutationOptions(options));
+};
+
+/**
+ * @summary Mark all notifications as read (admin)
+ */
+export const getMarkAllNotificationsReadUrl = () => {
+  return `/api/notifications/read-all`;
+};
+
+export const markAllNotificationsRead = async (
+  options?: RequestInit,
+): Promise<SuccessResponse> => {
+  return customFetch<SuccessResponse>(getMarkAllNotificationsReadUrl(), {
+    ...options,
+    method: "PATCH",
+  });
+};
+
+export const getMarkAllNotificationsReadMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markAllNotificationsRead>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markAllNotificationsRead>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["markAllNotificationsRead"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markAllNotificationsRead>>,
+    void
+  > = () => {
+    return markAllNotificationsRead(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkAllNotificationsReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markAllNotificationsRead>>
+>;
+
+export type MarkAllNotificationsReadMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark all notifications as read (admin)
+ */
+export const useMarkAllNotificationsRead = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markAllNotificationsRead>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markAllNotificationsRead>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getMarkAllNotificationsReadMutationOptions(options));
 };

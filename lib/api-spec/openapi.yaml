@@ -8,23 +8,16 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: auth
-    description: Authentication
   - name: appointments
-    description: Appointment management
   - name: clients
-    description: Client testimonials
   - name: gallery
-    description: Work gallery
   - name: posts
-    description: Service posts
   - name: contact
-    description: Contact form
   - name: settings
-    description: Site settings
   - name: visits
-    description: Visit management
+  - name: availability
+  - name: notifications
 
 paths:
   /healthz:
@@ -128,6 +121,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Appointment"
+        "409":
+          description: Slot already taken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /appointments/{id}:
     get:
@@ -187,6 +186,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SuccessResponse"
+
+  /appointments/{id}/respond:
+    post:
+      operationId: respondAppointment
+      tags: [appointments]
+      summary: Confirm, reject or propose new time (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RespondAppointmentRequest"
+      responses:
+        "200":
+          description: Responded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
 
   /clients:
     get:
@@ -537,6 +561,211 @@ paths:
               schema:
                 $ref: "#/components/schemas/Visit"
 
+  /availability/rules:
+    get:
+      operationId: listAvailabilityRules
+      tags: [availability]
+      summary: Get weekly availability rules
+      responses:
+        "200":
+          description: List of rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailabilityRule"
+    post:
+      operationId: createAvailabilityRule
+      tags: [availability]
+      summary: Create availability rule (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAvailabilityRuleRequest"
+      responses:
+        "201":
+          description: Rule created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityRule"
+
+  /availability/rules/{id}:
+    patch:
+      operationId: updateAvailabilityRule
+      tags: [availability]
+      summary: Update availability rule (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAvailabilityRuleRequest"
+      responses:
+        "200":
+          description: Rule updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityRule"
+    delete:
+      operationId: deleteAvailabilityRule
+      tags: [availability]
+      summary: Delete availability rule (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /availability/overrides:
+    get:
+      operationId: listAvailabilityOverrides
+      tags: [availability]
+      summary: Get date overrides (admin)
+      responses:
+        "200":
+          description: List of overrides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailabilityOverride"
+    post:
+      operationId: createAvailabilityOverride
+      tags: [availability]
+      summary: Create date override (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAvailabilityOverrideRequest"
+      responses:
+        "201":
+          description: Override created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailabilityOverride"
+
+  /availability/overrides/{id}:
+    delete:
+      operationId: deleteAvailabilityOverride
+      tags: [availability]
+      summary: Delete date override (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /availability/slots:
+    get:
+      operationId: getAvailableSlots
+      tags: [availability]
+      summary: Get available time slots for a date (public)
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Date in YYYY-MM-DD format
+      responses:
+        "200":
+          description: Available time slots
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AvailableSlotsResponse"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List admin notifications
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/unread-count:
+    get:
+      operationId: getNotificationsUnreadCount
+      tags: [notifications]
+      summary: Get unread notification count
+      responses:
+        "200":
+          description: Count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnreadCountResponse"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read (admin)
+      responses:
+        "200":
+          description: All marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -622,6 +851,15 @@ components:
           nullable: true
         status:
           type: string
+        adminResponse:
+          type: string
+          nullable: true
+        proposedDate:
+          type: string
+          nullable: true
+        proposedTime:
+          type: string
+          nullable: true
         visitNotes:
           type: string
           nullable: true
@@ -695,6 +933,24 @@ components:
         notes:
           type: string
           nullable: true
+
+    RespondAppointmentRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          description: "confirm | reject | propose"
+        adminResponse:
+          type: string
+          nullable: true
+        proposedDate:
+          type: string
+          nullable: true
+        proposedTime:
+          type: string
+          nullable: true
+      required:
+        - action
 
     Client:
       type: object
@@ -902,6 +1158,24 @@ components:
         socialInstagram:
           type: string
           nullable: true
+        smtpHost:
+          type: string
+          nullable: true
+        smtpPort:
+          type: integer
+          nullable: true
+        smtpUser:
+          type: string
+          nullable: true
+        smtpPass:
+          type: string
+          nullable: true
+        smtpFrom:
+          type: string
+          nullable: true
+        notifyEmail:
+          type: string
+          nullable: true
         updatedAt:
           type: string
       required:
@@ -945,6 +1219,24 @@ components:
           type: string
           nullable: true
         socialInstagram:
+          type: string
+          nullable: true
+        smtpHost:
+          type: string
+          nullable: true
+        smtpPort:
+          type: integer
+          nullable: true
+        smtpUser:
+          type: string
+          nullable: true
+        smtpPass:
+          type: string
+          nullable: true
+        smtpFrom:
+          type: string
+          nullable: true
+        notifyEmail:
           type: string
           nullable: true
 
@@ -1004,3 +1296,141 @@ components:
           nullable: true
         status:
           type: string
+
+    AvailabilityRule:
+      type: object
+      properties:
+        id:
+          type: integer
+        dayOfWeek:
+          type: integer
+          description: "0=Domingo, 1=Lunes, ..., 6=Sábado"
+        startTime:
+          type: string
+          description: "HH:MM format"
+        endTime:
+          type: string
+          description: "HH:MM format"
+        slotDurationMinutes:
+          type: integer
+        active:
+          type: boolean
+      required:
+        - id
+        - dayOfWeek
+        - startTime
+        - endTime
+        - slotDurationMinutes
+        - active
+
+    CreateAvailabilityRuleRequest:
+      type: object
+      properties:
+        dayOfWeek:
+          type: integer
+        startTime:
+          type: string
+        endTime:
+          type: string
+        slotDurationMinutes:
+          type: integer
+        active:
+          type: boolean
+      required:
+        - dayOfWeek
+        - startTime
+        - endTime
+        - slotDurationMinutes
+
+    AvailabilityOverride:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        available:
+          type: boolean
+        customStartTime:
+          type: string
+          nullable: true
+        customEndTime:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+      required:
+        - id
+        - date
+        - available
+
+    CreateAvailabilityOverrideRequest:
+      type: object
+      properties:
+        date:
+          type: string
+        available:
+          type: boolean
+        customStartTime:
+          type: string
+          nullable: true
+        customEndTime:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+      required:
+        - date
+        - available
+
+    AvailableSlotsResponse:
+      type: object
+      properties:
+        date:
+          type: string
+        slots:
+          type: array
+          items:
+            type: string
+        available:
+          type: boolean
+      required:
+        - date
+        - slots
+        - available
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        relatedId:
+          type: integer
+          nullable: true
+        read:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - type
+        - title
+        - message
+        - read
+        - createdAt
+
+    UnreadCountResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+        - count
