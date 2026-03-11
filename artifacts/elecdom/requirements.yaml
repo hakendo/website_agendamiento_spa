@@ -1,0 +1,23 @@
+packages:
+  "framer-motion": "For smooth scroll animations and page transitions"
+  "react-hook-form": "For form state management"
+  "@hookform/resolvers": "Zod validation for forms"
+  "zod": "Schema validation"
+  "date-fns": "For formatting dates in the admin panel and public site"
+
+images:
+  - path: "artifacts/elecdom/public/images/hero-bg.png"
+    description: "Abstract dark navy blue technology background with subtle glowing electrical circuit lines and red accents, corporate, professional, highly detailed, photorealistic"
+    aspect_ratio: "16:9"
+  - path: "artifacts/elecdom/public/images/hvac-service.png"
+    description: "Professional clean HVAC technician installing a modern air conditioning unit, bright, corporate style"
+    aspect_ratio: "4:3"
+  - path: "artifacts/elecdom/public/images/electrical-service.png"
+    description: "Professional electrician inspecting a modern industrial electrical panel, clean corporate style, well lit"
+    aspect_ratio: "4:3"
+
+notes:
+  - "The API client is imported from @workspace/api-client-react"
+  - "Using wouter for routing"
+  - "Using Lucide React for icons"
+  - "The public site is a single page application with smooth scrolling sections"
