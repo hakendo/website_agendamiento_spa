@@ -389,18 +389,19 @@ export default function Home() {
             </div>
 
             {/* Right side - Form */}
-            <div className="lg:w-3/5 p-10 md:p-12">
+            <div className="lg:w-3/5 p-10 md:p-12 bg-white">
+              <h4 className="text-xl font-display font-bold text-gray-900 mb-6">Completa el formulario</h4>
               <Form {...bookingForm}>
-                <form onSubmit={bookingForm.handleSubmit(onBookingSubmit)} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form onSubmit={bookingForm.handleSubmit(onBookingSubmit)} className="space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormField
                       control={bookingForm.control}
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-foreground">Nombre completo</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Nombre completo</FormLabel>
                           <FormControl>
-                            <Input placeholder="Ej. Juan Pérez" className="h-12 bg-gray-50 border-gray-200" {...field} />
+                            <Input placeholder="Ej. Juan Pérez" className="h-11 bg-white border-gray-300 text-gray-900 placeholder:text-gray-400" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -411,9 +412,9 @@ export default function Home() {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-foreground">Teléfono</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Teléfono</FormLabel>
                           <FormControl>
-                            <Input placeholder="+56 9 1234 5678" className="h-12 bg-gray-50 border-gray-200" {...field} />
+                            <Input placeholder="+56 9 1234 5678" className="h-11 bg-white border-gray-300 text-gray-900 placeholder:text-gray-400" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -421,15 +422,15 @@ export default function Home() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormField
                       control={bookingForm.control}
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-foreground">Correo electrónico</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Correo electrónico</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="correo@ejemplo.com" className="h-12 bg-gray-50 border-gray-200" {...field} />
+                            <Input type="email" placeholder="correo@ejemplo.com" className="h-11 bg-white border-gray-300 text-gray-900 placeholder:text-gray-400" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -440,9 +441,9 @@ export default function Home() {
                       name="service"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-foreground">Tipo de Servicio</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Tipo de Servicio</FormLabel>
                           <select 
-                            className="flex h-12 w-full items-center justify-between rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                            className="flex h-11 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                             {...field}
                           >
                             <option value="Eléctrico">Instalación / Reparación Eléctrica</option>
@@ -461,24 +462,24 @@ export default function Home() {
                     name="address"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-foreground">Dirección de la visita</FormLabel>
+                        <FormLabel className="text-gray-700 font-medium">Dirección de la visita</FormLabel>
                         <FormControl>
-                          <Input placeholder="Calle, Número, Comuna" className="h-12 bg-gray-50 border-gray-200" {...field} />
+                          <Input placeholder="Calle, Número, Comuna" className="h-11 bg-white border-gray-300 text-gray-900 placeholder:text-gray-400" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormField
                       control={bookingForm.control}
                       name="date"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-foreground">Fecha preferida</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Fecha preferida</FormLabel>
                           <FormControl>
-                            <Input type="date" className="h-12 bg-gray-50 border-gray-200" {...field} />
+                            <Input type="date" className="h-11 bg-white border-gray-300 text-gray-900" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -489,9 +490,9 @@ export default function Home() {
                       name="time"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-foreground">Hora preferida</FormLabel>
+                          <FormLabel className="text-gray-700 font-medium">Hora preferida</FormLabel>
                           <FormControl>
-                            <Input type="time" className="h-12 bg-gray-50 border-gray-200" {...field} />
+                            <Input type="time" className="h-11 bg-white border-gray-300 text-gray-900" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -504,11 +505,11 @@ export default function Home() {
                     name="notes"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-foreground">Comentarios o detalles (Opcional)</FormLabel>
+                        <FormLabel className="text-gray-700 font-medium">Comentarios o detalles (Opcional)</FormLabel>
                         <FormControl>
                           <Textarea 
                             placeholder="Describe brevemente el problema o requerimiento..." 
-                            className="min-h-[100px] bg-gray-50 border-gray-200 resize-none" 
+                            className="min-h-[100px] bg-white border-gray-300 text-gray-900 placeholder:text-gray-400 resize-none" 
                             {...field} 
                           />
                         </FormControl>
@@ -520,7 +521,7 @@ export default function Home() {
                   <Button 
                     type="submit" 
                     size="lg" 
-                    className="w-full h-14 text-lg bg-accent hover:bg-accent/90 rounded-xl"
+                    className="w-full h-13 text-base font-semibold bg-accent hover:bg-accent/90 text-white rounded-xl"
                     disabled={createAppointment.isPending}
                   >
                     {createAppointment.isPending ? "Agendando..." : "Solicitar Visita Técnica"}
