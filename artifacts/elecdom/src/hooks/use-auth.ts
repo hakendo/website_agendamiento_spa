@@ -20,7 +20,8 @@ export function useAuth() {
   });
 
   const loginMutation = useMutation({
-    mutationFn: adminLogin,
+    mutationFn: ({ username, password }: { username: string; password: string }) =>
+      adminLogin({ username, password }),
     onSuccess: (data) => {
       if (data.success) {
         queryClient.setQueryData(getGetAdminMeQueryKey(), data.user);

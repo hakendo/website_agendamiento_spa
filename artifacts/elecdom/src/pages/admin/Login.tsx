@@ -30,7 +30,7 @@ export default function AdminLogin() {
   });
 
   const onSubmit = (data: z.infer<typeof loginSchema>) => {
-    login({ data });
+    login({ username: data.username, password: data.password });
   };
 
   return (
