@@ -348,12 +348,12 @@ export default function Home() {
       </AnimatePresence>
 
       {/* 4. CLIENTS/TESTIMONIALS */}
-      <section id="clients" className="py-24 bg-primary text-white relative overflow-hidden">
+      <section id="clients" className="py-24 bg-primary relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white to-transparent"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-sm font-bold text-accent tracking-widest uppercase mb-3">Testimonios</h2>
-            <h3 className="text-3xl md:text-5xl font-display font-bold">Nuestros Clientes</h3>
+            <h3 className="text-3xl md:text-5xl font-display font-bold text-white">Nuestros Clientes</h3>
             <div className="w-20 h-1.5 bg-accent mx-auto mt-6 rounded-full"></div>
           </div>
 
@@ -363,13 +363,13 @@ export default function Home() {
                 <div className="flex gap-1 mb-6 text-[#FFD700]">
                   {[...Array(client.rating)].map((_, i) => <Star key={i} className="w-5 h-5 fill-current" />)}
                 </div>
-                <p className="text-lg leading-relaxed mb-8 font-light italic">"{client.testimonial}"</p>
+                <p className="text-lg leading-relaxed mb-8 font-light italic text-white">"{client.testimonial}"</p>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center font-bold text-xl">
+                  <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center font-bold text-xl text-white flex-shrink-0">
                     {client.name.charAt(0)}
                   </div>
                   <div>
-                    <h4 className="font-bold">{client.name}</h4>
+                    <h4 className="font-bold text-white">{client.name}</h4>
                     {client.company && <p className="text-sm text-white/70">{client.company}</p>}
                   </div>
                 </div>
