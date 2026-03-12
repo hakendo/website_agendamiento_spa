@@ -11,6 +11,7 @@ import Appointments from "@/pages/admin/Appointments";
 import Visits from "@/pages/admin/Visits";
 import Settings from "@/pages/admin/Settings";
 import Posts from "@/pages/admin/Posts";
+import Availability from "@/pages/admin/Availability";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/admin/visits" component={Visits} />
       <Route path="/admin/posts" component={Posts} />
       <Route path="/admin/settings" component={Settings} />
+      <Route path="/admin/availability" component={Availability} />
       
       {/* Missing explicit routes stubbed as Dashboard for completeness to not break navigation */}
       <Route path="/admin/clients" component={Dashboard} /> 

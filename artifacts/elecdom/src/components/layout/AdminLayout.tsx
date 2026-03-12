@@ -10,7 +10,8 @@ import {
   Users, 
   Settings, 
   LogOut,
-  Menu
+  Menu,
+  Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -24,6 +25,7 @@ const navItems = [
   { href: "/admin/appointments", label: "Citas", icon: CalendarDays },
   { href: "/admin/visits", label: "Visitas", icon: Wrench },
   { href: "/admin/posts", label: "Galería & Trabajos", icon: Images },
+  { href: "/admin/availability", label: "Disponibilidad", icon: Clock },
   { href: "/admin/clients", label: "Clientes", icon: Users },
   { href: "/admin/contacts", label: "Mensajes", icon: MessageSquare },
   { href: "/admin/settings", label: "Configuración", icon: Settings },

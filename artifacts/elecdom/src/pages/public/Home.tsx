@@ -3,7 +3,7 @@ import PublicLayout from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import {
@@ -27,7 +27,8 @@ import {
   ZoomIn,
   CheckCircle2,
   CalendarDays,
-  Images
+  Images,
+  Loader2
 } from "lucide-react";
 import { 
   useGetSettings, 
@@ -37,6 +38,8 @@ import {
   useSubmitContact
 } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 // -- Schemas --
 const bookingSchema = z.object({
@@ -69,6 +72,11 @@ export default function Home() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImage, setCurrentImage] = useState("");
   const [zoomLevel, setZoomLevel] = useState(1);
+  const [availableSlots, setAvailableSlots] = useState<string[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState(false);
+
+  const today = new Date().toISOString().split("T")[0];
 
   // Forms
   const bookingForm = useForm<z.infer<typeof bookingSchema>>({
@@ -78,6 +86,26 @@ export default function Home() {
     }
   });
 
+  const watchedDate = useWatch({ control: bookingForm.control, name: "date" });
+
+  useEffect(() => {
+    if (!watchedDate || watchedDate < today) {
+      setAvailableSlots([]);
+      return;
+    }
+    setSlotsLoading(true);
+    setSlotsError(false);
+    bookingForm.setValue("time", "");
+    fetch(`${API_BASE}/api/availability/slots?date=${watchedDate}`, { credentials: "include" })
+      .then(r => r.json())
+      .then(data => {
+        setAvailableSlots(data.slots || []);
+        if (data.slots?.length > 0) bookingForm.setValue("time", data.slots[0]);
+      })
+      .catch(() => setSlotsError(true))
+      .finally(() => setSlotsLoading(false));
+  }, [watchedDate]);
+
   const contactForm = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
@@ -86,13 +114,18 @@ export default function Home() {
   });
 
   const onBookingSubmit = (data: z.infer<typeof bookingSchema>) => {
+    if (!data.time) {
+      toast({ title: "Selecciona un horario", description: "Elige una fecha disponible primero.", variant: "destructive" });
+      return;
+    }
     createAppointment.mutate({ data }, {
       onSuccess: () => {
-        toast({ title: "Cita Agendada", description: "Nos contactaremos pronto para confirmar." });
+        toast({ title: "¡Cita Agendada!", description: "Nos contactaremos pronto para confirmar tu visita." });
         bookingForm.reset();
+        setAvailableSlots([]);
       },
-      onError: () => {
-        toast({ title: "Error", description: "No se pudo agendar la cita.", variant: "destructive" });
+      onError: (err: any) => {
+        toast({ title: "Error al agendar", description: err?.message || "El horario seleccionado ya no está disponible.", variant: "destructive" });
       }
     });
   };
@@ -357,30 +390,30 @@ export default function Home() {
           <div className="bg-white rounded-3xl shadow-xl shadow-primary/5 overflow-hidden border border-border flex flex-col lg:flex-row">
             
             {/* Left side - Info */}
-            <div className="lg:w-2/5 bg-primary p-10 md:p-12 text-white relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-8 opacity-10"><CalendarDays className="w-48 h-48" /></div>
+            <div className="lg:w-2/5 bg-primary p-10 md:p-12 relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-8 opacity-10"><CalendarDays className="w-48 h-48 text-white" /></div>
               <div className="relative z-10 h-full flex flex-col">
-                <h3 className="text-3xl font-display font-bold mb-4">Agendar Cita</h3>
+                <h3 className="text-3xl font-display font-bold mb-4 text-white">Agendar Cita</h3>
                 <p className="text-white/80 text-lg mb-10">
                   Solicita una visita técnica. Nuestro equipo se pondrá en contacto para confirmar los detalles.
                 </p>
                 
                 <div className="space-y-6 mt-auto">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-                      <CheckCircle2 className="w-6 h-6 text-accent" />
+                    <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle2 className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h5 className="font-bold">Diagnóstico Preciso</h5>
+                      <h5 className="font-bold text-white">Diagnóstico Preciso</h5>
                       <p className="text-sm text-white/70">Evaluación en terreno</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-                      <ShieldCheck className="w-6 h-6 text-accent" />
+                    <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                      <ShieldCheck className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h5 className="font-bold">Garantía Elecdom</h5>
+                      <h5 className="font-bold text-white">Garantía Elecdom</h5>
                       <p className="text-sm text-white/70">Trabajos certificados SEC</p>
                     </div>
                   </div>
@@ -479,7 +512,12 @@ export default function Home() {
                         <FormItem>
                           <FormLabel className="text-gray-700 font-medium">Fecha preferida</FormLabel>
                           <FormControl>
-                            <Input type="date" className="h-11 bg-white border-gray-300 text-gray-900" {...field} />
+                            <Input
+                              type="date"
+                              min={today}
+                              className="h-11 bg-white border-gray-300 text-gray-900"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -490,10 +528,25 @@ export default function Home() {
                       name="time"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-gray-700 font-medium">Hora preferida</FormLabel>
-                          <FormControl>
-                            <Input type="time" className="h-11 bg-white border-gray-300 text-gray-900" {...field} />
-                          </FormControl>
+                          <FormLabel className="text-gray-700 font-medium">Hora disponible</FormLabel>
+                          {slotsLoading ? (
+                            <div className="h-11 flex items-center gap-2 text-sm text-gray-500">
+                              <Loader2 className="w-4 h-4 animate-spin" /> Cargando horarios...
+                            </div>
+                          ) : !watchedDate ? (
+                            <div className="h-11 flex items-center text-sm text-gray-400">Selecciona primero una fecha</div>
+                          ) : availableSlots.length === 0 ? (
+                            <div className="h-11 flex items-center text-sm text-red-500">No hay horarios disponibles este día</div>
+                          ) : (
+                            <select
+                              {...field}
+                              className="flex h-11 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                            >
+                              {availableSlots.map((slot) => (
+                                <option key={slot} value={slot}>{slot} hrs</option>
+                              ))}
+                            </select>
+                          )}
                           <FormMessage />
                         </FormItem>
                       )}
